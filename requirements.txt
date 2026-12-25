@@ -1,0 +1,2 @@
+# No dependencies. Flux Studio runs on the Python standard library alone.
+# Python 3.8 or newer. Nothing to pip install.

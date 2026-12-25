@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>استوديو FLUX</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="4"></rect>
+        <circle cx="9" cy="10" r="1.6"></circle>
+        <path d="M4 17l4.5-4.2 3.2 2.8 3-2.4L20 17"></path>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>استوديو FLUX</h1>
+      <p>صور وفيديو من fal.ai</p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="الأقسام">
+    <button type="button" class="tab selected" id="tabImages" role="tab" aria-selected="true" aria-controls="panelImages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="4"></rect>
+        <circle cx="8.6" cy="9.6" r="1.4"></circle>
+        <path d="M4 17l4.3-4 3 2.6 3-2.3L20 17"></path>
+      </svg>
+      صور
+      <span class="tab-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="tab" id="tabVideo" role="tab" aria-selected="false" aria-controls="panelVideo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5.5" width="13" height="13" rx="3"></rect>
+        <path d="M16 10.5l5-2.6v8.2l-5-2.6z"></path>
+      </svg>
+      فيديو
+      <span class="tab-dot" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button type="button" id="themeBtn" class="icon-btn" aria-label="تبديل الوضع الليلي">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"></path>
+      </svg>
+    </button>
+    <button type="button" id="logoutBtn" class="chip-btn" title="تسجيل الخروج">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"></path>
+        <path d="M10 8l-4 4 4 4"></path>
+        <path d="M6 12h9"></path>
+      </svg>
+      <span>خروج</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================ صور -->
+
+<main class="layout" id="panelImages" role="tabpanel" aria-labelledby="tabImages">
+
+  <section class="card panel">
+    <form id="genForm" novalidate>
+      <div class="field">
+        <div class="label-row">
+          <label for="prompt">وصف الصورة</label>
+          <span class="hint">اكتب بالعربي أو الإنجليزي</span>
+        </div>
+        <textarea id="prompt" rows="4" spellcheck="false"
+          placeholder="مثال: قطة برتقالية قاعدة على سور قديم وقت الغروب، تفاصيل واضحة، إضاءة دافئة"></textarea>
+        <div class="field-foot"><span id="promptCount">0 / 5000</span></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">الموديل</span></div>
+        <div id="modelList" class="model-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label">المقاس</span>
+          <span class="hint" id="sizeHint"></span>
+        </div>
+        <div id="sizeList" class="size-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">عدد الصور</span></div>
+        <div id="countList" class="seg"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-text">
+          <span class="cost-label">التكلفة التقديرية</span>
+          <span class="cost-detail" id="costDetail"></span>
+        </div>
+        <strong class="cost-value" id="costValue">-</strong>
+      </div>
+
+      <button id="genBtn" class="primary-btn" type="submit">
+        <span class="btn-label">ولّد الصور</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+      <p class="fine-print">الصور بتتحفظ على السيرفر في مجلد <code>output</code>، وتفضل موجودة بعد ما تقفل البرنامج.</p>
+    </form>
+  </section>
+
+  <section class="card stage">
+    <div id="stageIdle" class="stage-empty">
+      <div class="stage-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="4"></rect>
+          <circle cx="9" cy="10" r="1.6"></circle>
+          <path d="M4 17l4.5-4.2 3.2 2.8 3-2.4L20 17"></path>
+        </svg>
+      </div>
+      <h2>الصور هتظهر هنا</h2>
+      <p>اكتب وصف، اختار الموديل والمقاس، وبعدها اضغط «ولّد الصور».</p>
+    </div>
+
+    <div id="stageProgress" class="stage-progress hidden" role="status" aria-live="polite">
+      <div class="progress-head">
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="progressMsg">بنبعت الطلب لـ fal…</span>
+      </div>
+      <div class="bar"><span class="bar-fill"></span></div>
+      <div class="progress-meta">
+        <span id="progressModel"></span>
+        <span id="progressTime">0 ث</span>
+      </div>
+      <div class="skeletons" aria-hidden="true">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+
+    <div id="stageError" class="stage-error hidden" role="alert">
+      <div class="err-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v6"></path><path d="M12 16.6v.1"></path>
+        </svg>
+      </div>
+      <div class="err-body">
+        <h3 id="errTitle">حصلت مشكلة</h3>
+        <p id="errMsg"></p>
+      </div>
+      <button type="button" class="ghost-btn small" id="errRetry">جرّب تاني</button>
+    </div>
+
+    <div id="stageResult" class="stage-result hidden"></div>
+  </section>
+
+</main>
+
+<section class="card gallery-card" id="galleryCardImages">
+  <div class="gallery-head">
+    <h2>آخر الصور</h2>
+    <span class="badge" id="galleryCount">0 صورة</span>
+  </div>
+  <div id="gallery" class="gallery"></div>
+  <p class="gallery-empty" id="galleryEmpty">لسه مفيش صور. أول صورة تعملها هتظهر هنا.</p>
+</section>
+
+<div class="footbar" id="footbarImages">
+  <button type="button" id="openFolder" class="ghost-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 7.5A2.5 2.5 0 015.5 5h3.2l1.8 2h8A2.5 2.5 0 0121 9.5v7A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5z"></path>
+    </svg>
+    افتح مجلد الصور
+  </button>
+  <span class="path" id="outputPath"></span>
+</div>
+
+<!-- ============================================================ فيديو -->
+
+<main class="layout hidden" id="panelVideo" role="tabpanel" aria-labelledby="tabVideo">
+
+  <section class="card panel">
+    <form id="videoForm" novalidate>
+      <div class="field">
+        <div class="label-row">
+          <label for="videoPrompt">وصف الفيديو</label>
+          <span class="hint">اكتب المشهد والحركة والكاميرا</span>
+        </div>
+        <textarea id="videoPrompt" rows="4" spellcheck="false"
+          placeholder="مثال: شارع مصري قديم وقت الفجر، كاميرا بتتحرك ببطء ناحية فانوس، ضباب خفيف، إضاءة دافئة"></textarea>
+        <div class="field-foot"><span id="videoPromptCount">0 / 5000</span></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">الموديل</span></div>
+        <div id="videoModelList" class="model-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">المدة</span></div>
+        <div id="videoDuration" class="seg"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">الدقة</span></div>
+        <div id="videoResolution" class="seg"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">نسبة الشاشة</span></div>
+        <div id="videoAspect" class="seg seg-2"></div>
+      </div>
+
+      <div class="field">
+        <label class="checkline" for="videoAudio">
+          <input type="checkbox" id="videoAudio" checked>
+          <span class="cl-text">
+            <span class="cl-title">فيديو بصوت</span>
+            <span class="cl-note">الصوت بيغلي السعر. اقفله لو مش محتاجه.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="cost-row" id="videoCostRow">
+        <div class="cost-text">
+          <span class="cost-label">التكلفة المتوقعة</span>
+          <span class="cost-detail" id="videoCostDetail"></span>
+        </div>
+        <strong class="cost-value" id="videoTotal">-</strong>
+      </div>
+
+      <button id="videoBtn" class="primary-btn" type="submit">
+        <span class="btn-label">شغّل الفيديو</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+      <p class="fine-print">قبل ما يبدأ هيفتحلك تأكيد فيه السعر بالظبط. مفيش حاجة بتتحسب قبل التأكيد.</p>
+    </form>
+  </section>
+
+  <section class="card stage">
+    <div id="vStageIdle" class="stage-empty">
+      <div class="stage-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5.5" width="13" height="13" rx="3"></rect>
+          <path d="M16 10.5l5-2.6v8.2l-5-2.6z"></path>
+        </svg>
+      </div>
+      <h2>الفيديو هيظهر هنا</h2>
+      <p>الفيديو أغلى وأبطأ من الصور، عشان كده بنوريك السعر وتأكّده الأول.</p>
+    </div>
+
+    <div id="vStageProgress" class="stage-progress hidden" role="status" aria-live="polite">
+      <div class="progress-head">
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="vProgressMsg">بنبعت الطلب لـ fal…</span>
+      </div>
+      <div class="bar"><span class="bar-fill"></span></div>
+      <div class="progress-meta">
+        <span id="vProgressModel"></span>
+        <span id="vProgressTime">0 ث</span>
+      </div>
+      <div class="skeletons" aria-hidden="true">
+        <div class="skeleton"></div>
+      </div>
+    </div>
+
+    <div id="vStageError" class="stage-error hidden" role="alert">
+      <div class="err-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v6"></path><path d="M12 16.6v.1"></path>
+        </svg>
+      </div>
+      <div class="err-body">
+        <h3 id="vErrTitle">حصلت مشكلة</h3>
+        <p id="vErrMsg"></p>
+      </div>
+      <button type="button" class="ghost-btn small" id="vErrRetry">جرّب تاني</button>
+    </div>
+
+    <div id="vStageResult" class="stage-result hidden"></div>
+  </section>
+
+</main>
+
+<section class="card gallery-card hidden" id="galleryCardVideo">
+  <div class="gallery-head">
+    <h2>آخر الفيديوهات</h2>
+    <span class="badge" id="vGalleryCount">0 فيديو</span>
+  </div>
+  <div id="vGallery" class="gallery"></div>
+  <p class="gallery-empty" id="vGalleryEmpty">لسه مفيش فيديوهات.</p>
+</section>
+
+<div class="footbar hidden" id="footbarVideo">
+  <button type="button" id="openFolderVideo" class="ghost-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 7.5A2.5 2.5 0 015.5 5h3.2l1.8 2h8A2.5 2.5 0 0121 9.5v7A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5z"></path>
+    </svg>
+    افتح مجلد الفيديوهات
+  </button>
+  <span class="path" id="outputPathVideo"></span>
+</div>
+
+<!-- ============================================================ تأكيد الفيديو -->
+
+<div id="confirmDialog" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="dialog card confirm-dialog">
+    <div class="dialog-head">
+      <h2 id="confirmTitle">تأكيد تشغيل الفيديو</h2>
+      <p>راجع التفاصيل والسعر. الفيديو بيتحسب على رصيد fal من لحظة ما يبدأ.</p>
+    </div>
+    <ul class="confirm-list">
+      <li><span>الموديل</span><strong id="confirmModel">-</strong></li>
+      <li><span>المدة</span><strong id="confirmDuration">-</strong></li>
+      <li><span>الدقة</span><strong id="confirmResolution">-</strong></li>
+      <li><span>الصوت</span><strong id="confirmAudio">-</strong></li>
+      <li><span>نسبة الشاشة</span><strong id="confirmAspect">-</strong></li>
+      <li class="confirm-prompt"><span>الوصف</span><strong id="confirmPrompt">-</strong></li>
+    </ul>
+    <div class="confirm-total">
+      <span>الإجمالي المتوقع</span>
+      <strong id="confirmTotal">-</strong>
+    </div>
+    <p class="confirm-note" id="confirmNote"></p>
+    <div class="dialog-actions">
+      <button type="button" id="confirmStart" class="primary-btn">أكّد وابدأ</button>
+      <button type="button" id="confirmCancel" class="ghost-btn">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ عرض كبير -->
+
+<div id="lightbox" class="backdrop hidden" role="dialog" aria-modal="true" aria-label="عرض كبير">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" alt="">
+    <video id="lightboxVideo" class="hidden" controls playsinline></video>
+    <div class="lightbox-bar">
+      <p id="lightboxPrompt"></p>
+      <div class="lightbox-actions">
+        <a id="lightboxDownload" class="ghost-btn small" href="#" download>نزّل الملف</a>
+        <button type="button" id="lightboxClose" class="icon-btn" aria-label="اقفل">✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

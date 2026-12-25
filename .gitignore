@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+data/session_secret
+data/revoked_sessions.json
+
+# runtime data: generated media and job records
+data/
+output/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# tools and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.zip
+dist/
+build/
+.pytest_cache/
+tests/.artifacts/
